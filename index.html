@@ -165,6 +165,11 @@
       margin-top: 4px;
     }
 
+    .btn-main:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-ghost {
       width: 100%;
       padding: 11px;
@@ -637,7 +642,7 @@
           <label>Логин или Email (для протокола)</label>
           <input type="text" id="inpLogin" placeholder="user@smt-impulse.ru" required />
         </div>
-        <button type="submit" class="btn-main">Создать аккаунт и войти</button>
+        <button type="submit" class="btn-main" id="btnRegSubmit">Создать аккаунт и войти</button>
       </form>
 
       <form id="loginForm" style="display:none;" onsubmit="doLogin(event)">
@@ -651,7 +656,7 @@
       <button type="button" class="btn-ghost" onclick="quickDemo()">Быстрый демо-вход (для стенда)</button>
 
       <div class="fair-hint">
-        <strong>Ярмарка MVP — 2026:</strong> после входа ваш логин отобразится в карточке протокола для быстрой записи регистратором.
+        <strong>Ярмарка MVP — 2026:</strong> после регистрации данные отправляются в Google Таблицу протокола и сохраняются для сверки.
       </div>
     </div>
   </div>
@@ -718,7 +723,7 @@
         <div class="card">
           <div class="card-top">
             <span class="card-title">Ваш аккаунт в протоколе</span>
-            <span class="pill pill-gray">Подтверждён</span>
+            <span class="pill pill-gray" id="syncStatusPill">Синхронизировано</span>
           </div>
           <div class="account-email" id="cardAccountLogin">—</div>
           <div class="sub-text" id="cardAccountFio">—</div>
@@ -776,7 +781,7 @@
 
           <div class="pair-card">
             <div class="pair-title">Регистрация на Ярмарке MVP — 2026</div>
-            <div class="pair-meta">Учётная запись успешно записана в БД стенда Root Line.</div>
+            <div class="pair-meta">Учётная запись отправлена в Google Таблицу протокола стенда Root Line.</div>
           </div>
         </div>
       </div>
@@ -892,10 +897,13 @@
         <div class="card">
           <div class="card-top">
             <span class="card-title">Сверка БД Ярмарки (14:20)</span>
-            <button class="pill pill-mint" style="border:none;cursor:pointer;" onclick="downloadCSV()">Скачать CSV</button>
+            <div style="display:flex;gap:6px;">
+              <button class="pill pill-gray" style="border:none;cursor:pointer;" onclick="syncFromSheet()">Обновить</button>
+              <button class="pill pill-mint" style="border:none;cursor:pointer;" onclick="downloadCSV()">Скачать CSV</button>
+            </div>
           </div>
-          <div class="sub-text">
-            Список всех зарегистрированных пользователей в мобильной версии MVP №1 для сверки с протоколом голосования Оргкомитета.
+          <div class="sub-text" id="dbSyncInfo">
+            Список зарегистрированных пользователей для сверки с протоколом Оргкомитета и выгрузки в CSV/Excel.
           </div>
           <div class="db-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -936,6 +944,7 @@
 </div>
 
 <script>
+  const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfCQFe7PE7IpTM64VBObn2y1OFGcoEasSQ75M6rLmzSbv6paKgrlv_zZq8_FpASSmAKw/exec";
   const KEY_USERS = "rootline_mobile_users_2026";
   const KEY_CURR = "rootline_mobile_curr_2026";
 
@@ -963,20 +972,56 @@
     document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
   }
 
-  function doRegister(e) {
+  async function sendRegistrationToSheet(user) {
+    if (!SHEET_WEB_APP_URL) return false;
+    try {
+      await fetch(SHEET_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name: user.name,
+          group: user.group,
+          login: user.login,
+          time: user.time,
+          date: user.date
+        })
+      });
+      return true;
+    } catch (err) {
+      console.error("Ошибка отправки в Google Таблицу:", err);
+      return false;
+    }
+  }
+
+  async function doRegister(e) {
     e.preventDefault();
     const name = document.getElementById("inpName").value.trim();
     const group = document.getElementById("inpGroup").value.trim();
     const login = document.getElementById("inpLogin").value.trim();
     if (!name || !group || !login) return;
 
+    const btn = document.getElementById("btnRegSubmit");
+    const prevText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Отправка в таблицу...";
+
+    const now = new Date();
+    const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const date = now.toLocaleString("ru-RU");
+    const user = { name, group, login, time, date };
+
     const users = loadUsers();
-    const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    const user = { name, group, login, time };
     users.push(user);
     saveUsers(users);
     localStorage.setItem(KEY_CURR, JSON.stringify(user));
-    openApp(user);
+
+    const sent = await sendRegistrationToSheet(user);
+
+    btn.disabled = false;
+    btn.textContent = prevText;
+
+    openApp(user, sent);
   }
 
   function doLogin(e) {
@@ -984,24 +1029,43 @@
     const login = document.getElementById("inpExistingLogin").value.trim();
     if (!login) return;
     const found = loadUsers().find(u => u.login.toLowerCase() === login.toLowerCase());
-    const user = found || { name: "Гость СМТ «Импульс»", group: "Участник ярмарки", login, time: "—" };
+    const user = found || {
+      name: "Гость СМТ «Импульс»",
+      group: "Участник ярмарки",
+      login,
+      time: "—",
+      date: new Date().toLocaleString("ru-RU")
+    };
     localStorage.setItem(KEY_CURR, JSON.stringify(user));
-    openApp(user);
+    openApp(user, true);
   }
 
   function quickDemo() {
-    const user = { name: "Волков Вадим Александрович", group: "КИСП-24", login: "Vadim228volkov1994@gmail.com", time: "08:42" };
+    const user = {
+      name: "Волков Вадим Александрович",
+      group: "КИСП-24",
+      login: "Vadim228volkov1994@gmail.com",
+      time: "08:42",
+      date: new Date().toLocaleString("ru-RU")
+    };
     localStorage.setItem(KEY_CURR, JSON.stringify(user));
-    openApp(user);
+    openApp(user, true);
   }
 
-  function openApp(user) {
+  function openApp(user, synced = true) {
     document.getElementById("authScreen").style.display = "none";
     document.getElementById("appContainer").style.display = "flex";
     document.getElementById("hdrUserName").textContent = user.name;
-    document.getElementById("hdrUserMeta").textContent = `${user.group} •${user.login}`;
+    document.getElementById("hdrUserMeta").textContent = `${user.group} • ${user.login}`;
     document.getElementById("cardAccountLogin").textContent = user.login;
-    document.getElementById("cardAccountFio").textContent = `${user.name} •${user.group}`;
+    document.getElementById("cardAccountFio").textContent = `${user.name} • ${user.group}`;
+
+    const pill = document.getElementById("syncStatusPill");
+    if (pill) {
+      pill.textContent = synced ? "В таблице" : "Локально";
+      pill.className = synced ? "pill pill-mint" : "pill pill-warn";
+    }
+
     renderSchedule();
     renderDB();
   }
@@ -1058,6 +1122,35 @@
     inp.value = "";
   }
 
+  async function syncFromSheet() {
+    const info = document.getElementById("dbSyncInfo");
+    if (!SHEET_WEB_APP_URL) return;
+    try {
+      info.textContent = "Обновление списка из Google Таблицы...";
+      const res = await fetch(SHEET_WEB_APP_URL, { method: "GET" });
+      const data = await res.json();
+      if (Array.isArray(data.rows)) {
+        const mapped = data.rows.map(r => ({
+          date: r.date || r[0] || "",
+          name: r.name || r[1] || "",
+          group: r.group || r[2] || "",
+          login: r.login || r[3] || "",
+          time: (r.date || r[0] || "").split(" ")[1] || "—"
+        })).filter(u => u.name || u.login);
+
+        if (mapped.length) {
+          saveUsers(mapped);
+          renderDB();
+          info.textContent = "Список синхронизирован с Google Таблицей.";
+          return;
+        }
+      }
+      info.textContent = "Показаны сохранённые записи (для автозагрузки в `doGet` добавьте отдачу строк в Apps Script).";
+    } catch (_) {
+      info.textContent = "Показаны сохранённые записи. Новые регистрации отправляются в Google Таблицу автоматически.";
+    }
+  }
+
   function renderDB() {
     const users = loadUsers();
     document.getElementById("dbCount").textContent = users.length;
@@ -1069,30 +1162,38 @@
     list.innerHTML = users.map((u, i) => `
       <div class="db-item">
         <div><strong>#${i + 1} ${u.name}</strong> (${u.group})</div>
-        <div style="color:#34d399;">${u.login} •${u.time}</div>
+        <div style="color:#34d399;">${u.login} • ${u.date || u.time || ""}</div>
       </div>
     `).join("");
   }
 
   function downloadCSV() {
     const users = loadUsers();
-    let csv = "№;ФИО;Группа;Логин/Email;Время\n";
+    let csv = "№;Дата;ФИО;Группа / Должность;Логин / mail\n";
     users.forEach((u, i) => {
-      csv += `${i + 1};"${u.name}";"${u.group}";"${u.login}";"${u.time}"\n`;
+      const row = [
+        i + 1,
+        u.date || u.time || "",
+        u.name || "",
+        u.group || "",
+        u.login || ""
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`);
+      csv += row.join(";") + "\n";
     });
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "RootLine_MVP1_Mobile_DB.csv";
     a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     const saved = localStorage.getItem(KEY_CURR);
     if (saved) {
-      try { openApp(JSON.parse(saved)); } catch (e) {}
+      try { openApp(JSON.parse(saved), true); } catch (e) {}
     }
   });
 </script>
 </body>
-                                                       </html>
+</html>
