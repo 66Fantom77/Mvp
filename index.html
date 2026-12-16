@@ -898,7 +898,7 @@
           <div class="card-top">
             <span class="card-title">Сверка БД Ярмарки (14:20)</span>
             <div style="display:flex;gap:6px;">
-              <button class="pill pill-gray" style="border:none;cursor:pointer;" onclick="syncFromSheet()">Обновить</button>
+              <button class="pill pill-gray" style="border:none;cursor:pointer;" id="btnRefreshDb" onclick="syncFromSheet()">Обновить</button>
               <button class="pill pill-mint" style="border:none;cursor:pointer;" onclick="downloadCSV()">Скачать CSV</button>
             </div>
           </div>
@@ -944,7 +944,7 @@
 </div>
 
 <script>
-  const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfCQFe7PE7IpTM64VBObn2y1OFGcoEasSQ75M6rLmzSbv6paKgrlv_zZq8_FpASSmAKw/exec";
+  const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx73aojfjkCnEvwtZC7i1qtZbUbRMiamOeXdajvduS7Sdf024OiahpIt9mkgaNhfMx76Q/exec";
   const KEY_USERS = "rootline_mobile_users_2026";
   const KEY_CURR = "rootline_mobile_curr_2026";
 
@@ -1124,31 +1124,51 @@
 
   async function syncFromSheet() {
     const info = document.getElementById("dbSyncInfo");
-    if (!SHEET_WEB_APP_URL) return;
-    try {
-      info.textContent = "Обновление списка из Google Таблицы...";
-      const res = await fetch(SHEET_WEB_APP_URL, { method: "GET" });
-      const data = await res.json();
-      if (Array.isArray(data.rows)) {
-        const mapped = data.rows.map(r => ({
-          date: r.date || r[0] || "",
-          name: r.name || r[1] || "",
-          group: r.group || r[2] || "",
-          login: r.login || r[3] || "",
-          time: (r.date || r[0] || "").split(" ")[1] || "—"
-        })).filter(u => u.name || u.login);
+    const btn = document.getElementById("btnRefreshDb");
+    if (btn) btn.disabled = true;
 
-        if (mapped.length) {
-          saveUsers(mapped);
-          renderDB();
-          info.textContent = "Список синхронизирован с Google Таблицей.";
-          return;
-        }
-      }
-      info.textContent = "Показаны сохранённые записи (для автозагрузки в `doGet` добавьте отдачу строк в Apps Script).";
-    } catch (_) {
-      info.textContent = "Показаны сохранённые записи. Новые регистрации отправляются в Google Таблицу автоматически.";
+    const nowTime = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+    if (!SHEET_WEB_APP_URL) {
+      renderDB();
+      if (info) info.textContent = `Локальный список обновлён в ${nowTime}.`;
+      if (btn) btn.disabled = false;
+      return;
     }
+
+    try {
+      if (info) info.textContent = "Обновление списка...";
+      const url = SHEET_WEB_APP_URL + (SHEET_WEB_APP_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      const data = await res.json();
+
+      if (data && Array.isArray(data.rows)) {
+        const mapped = data.rows
+          .map(r => {
+            const dateVal = Array.isArray(r) ? r[0] : r.date;
+            const dateStr = dateVal ? String(dateVal) : "";
+            const parts = dateStr.trim().split(/\s+/);
+            return {
+              date: dateStr,
+              name: String((Array.isArray(r) ? r[1] : r.name) || "").trim(),
+              group: String((Array.isArray(r) ? r[2] : r.group) || "").trim(),
+              login: String((Array.isArray(r) ? r[3] : r.login) || "").trim(),
+              time: parts[1] ? parts[1].slice(0, 5) : "—"
+            };
+          })
+          .filter(u => u.name || u.group || u.login);
+
+        saveUsers(mapped);
+        renderDB();
+        if (info) info.textContent = `Синхронизировано с таблицей в ${nowTime} (${mapped.length} зап.).`;
+        if (btn) btn.disabled = false;
+        return;
+      }
+    } catch (_) {}
+
+    renderDB();
+    if (info) info.textContent = `Список актуализирован в ${nowTime}. Новые регистрации пишутся в Google Таблицу.`;
+    if (btn) btn.disabled = false;
   }
 
   function renderDB() {
