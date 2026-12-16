@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>СМТ «Импульс» — Регистрация и вход (MVP №1 | Root Line)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --dark-card: #1e293b;
+      --mint: #10b981;
+      --mint-hover: #059669;
+      --mint-light: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #e2e8f0;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .mobile-viewport {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .auth-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 16px;
+      background: radial-gradient(circle at top right, #d1fae5 0%, #f1f5f9 50%);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 24px 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.1);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      background: var(--dark);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-row h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.2;
+    }
+
+    .brand-row span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint-hover);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #fff;
+      color: var(--dark);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--mint);
+      background: #fff;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px;
+      background: var(--mint);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 11px;
+      background: #f1f5f9;
+      color: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .fair-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--mint-light);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #065f46;
+      line-height: 1.4;
+    }
+
+    .app-container {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    .mobile-header {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 14px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-brand-text h2 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .header-brand-text p {
+      font-size: 11.5px;
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .btn-exit {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .user-banner {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot-online {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+
+    .user-banner-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-banner-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-banner-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 14px 4px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .content-area {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-page {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-page.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.3;
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-mint { background: var(--mint-light); color: #065f46; }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pill-gray { background: #e2e8f0; color: #1e293b; }
+
+    .big-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .account-email {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--dark);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      margin-bottom: 4px;
+    }
+
+    .sub-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .pair-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-top: 8px;
+    }
+
+    .pair-card.changed {
+      background: #f0fdf4;
+      border-left: 4px solid var(--mint);
+    }
+
+    .pair-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .pair-time {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--mint-hover);
+    }
+
+    .pair-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .pair-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .grade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .grade-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .grade-subject {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .marks {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .m5 { background: #dcfce7; color: #166534; }
+    .m4 { background: #dbeafe; color: #1e40af; }
+
+    .avg-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--dark);
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .chat-messages {
+      height: 240px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bubble {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .bubble.in {
+      background: #fff;
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    .bubble.out {
+      background: var(--dark);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .bubble-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mint-hover);
+      margin-bottom: 2px;
+    }
+    .bubble.out .bubble-name { color: #34d399; }
+
+    .chat-bar {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-bar input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 13.5px;
+      min-width: 0;
+    }
+
+    .chat-bar button {
+      padding: 0 14px;
+      background: var(--mint);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .db-box {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .db-item {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+    }
+    .db-item:last-child { border-bottom: none; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 99;
+    }
+
+    .bnav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .bnav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+    }
+
+    .bnav-item.active {
+      color: var(--mint-hover);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-viewport">
+
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M8 4V20M8 14C8 10.5 16 10.5 16 6" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="8" cy="4" r="2.5" fill="#FFFFFF"/>
+            <circle cx="16" cy="6" r="2.5" fill="#FFFFFF"/>
+            <circle cx="8" cy="20" r="2.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <span>Root Line • MVP №1</span>
+          <h1>СМТ «Импульс»</h1>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabReg" onclick="switchAuth('reg')">Регистрация</button>
+        <button class="auth-tab" id="tabLogin" onclick="switchAuth('login')">Вход</button>
+      </div>
+
+      <form id="regForm" onsubmit="doRegister(event)">
+        <div class="field">
+          <label>ФИО гостя</label>
+          <input type="text" id="inpName" placeholder="Волков Вадим Александрович" required />
+        </div>
+        <div class="field">
+          <label>Группа или должность</label>
+          <input type="text" id="inpGroup" placeholder="КИСП-24 / Преподаватель" required />
+        </div>
+        <div class="field">
+          <label>Логин или Email (для протокола)</label>
+          <input type="text" id="inpLogin" placeholder="user@smt-impulse.ru" required />
+        </div>
+        <button type="submit" class="btn-main">Создать аккаунт и войти</button>
+      </form>
+
+      <form id="loginForm" style="display:none;" onsubmit="doLogin(event)">
+        <div class="field">
+          <label>Логин или Email</label>
+          <input type="text" id="inpExistingLogin" placeholder="Введите логин или email" required />
+        </div>
+        <button type="submit" class="btn-main">Войти в приложение</button>
+      </form>
+
+      <button type="button" class="btn-ghost" onclick="quickDemo()">Быстрый демо-вход (для стенда)</button>
+
+      <div class="fair-hint">
+        <strong>Ярмарка MVP — 2026:</strong> после входа ваш логин отобразится в карточке протокола для быстрой записи регистратором.
+      </div>
+    </div>
+  </div>
+
+  <div id="appContainer" class="app-container">
+
+    <header class="mobile-header">
+      <div class="header-top-row">
+        <div class="header-brand">
+          <div class="logo-box" style="width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M8 4V20M8 14C8 10.5 16 10.5 16 6" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="8" cy="4" r="2.5" fill="#FFFFFF"/>
+              <circle cx="16" cy="6" r="2.5" fill="#FFFFFF"/>
+              <circle cx="8" cy="20" r="2.5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="header-brand-text">
+            <h2>СМТ «Импульс»</h2>
+            <p>Экосистема студента • Root Line</p>
+          </div>
+        </div>
+        <button class="btn-exit" onclick="doLogout()">Выйти</button>
+      </div>
+
+      <div class="user-banner">
+        <span class="dot-online"></span>
+        <div class="user-banner-info">
+          <div class="user-banner-name" id="hdrUserName">Волков Вадим Александрович</div>
+          <div class="user-banner-sub" id="hdrUserMeta">КИСП-24 • demo@smt-impulse.ru</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="chips-scroll">
+      <button class="chip-btn active" data-tab="home" onclick="switchTab('home')">Главная сводка</button>
+      <button class="chip-btn" data-tab="schedule" onclick="switchTab('schedule')">Расписание и замены</button>
+      <button class="chip-btn" data-tab="grades" onclick="switchTab('grades')">Зачётка</button>
+      <button class="chip-btn" data-tab="chats" onclick="switchTab('chats')">Преподаватели и чаты</button>
+      <button class="chip-btn" data-tab="db" onclick="switchTab('db')">Сверка БД (14:20)</button>
+    </div>
+
+    <div class="content-area">
+
+      <div id="tab-home" class="tab-page active">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Статус прохода (Турникет)</span>
+            <span class="pill pill-mint">В техникуме</span>
+          </div>
+          <div class="big-num">08:42</div>
+          <div class="sub-text">Главный корпус • Вход зафиксирован СКУД</div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Средний балл</span>
+            <span class="pill pill-mint">+0.2 за месяц</span>
+          </div>
+          <div class="big-num">4.65</div>
+          <div class="sub-text">Посещаемость за семестр: 94%</div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Ваш аккаунт в протоколе</span>
+            <span class="pill pill-gray">Подтверждён</span>
+          </div>
+          <div class="account-email" id="cardAccountLogin">—</div>
+          <div class="sub-text" id="cardAccountFio">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Ближайшие пары сегодня</span>
+            <span class="pill pill-mint">Есть замена</span>
+          </div>
+
+          <div class="pair-card">
+            <div class="pair-header">
+              <span class="pair-time">08:30 – 10:00</span>
+              <span class="pill pill-gray">Идёт</span>
+            </div>
+            <div class="pair-title">Разработка мобильных приложений</div>
+            <div class="pair-meta">Каб. 3-04 • Преп. Соколов А.В.</div>
+          </div>
+
+          <div class="pair-card changed">
+            <div class="pair-header">
+              <span class="pair-time">10:20 – 11:50</span>
+              <span class="pill pill-mint">Замена</span>
+            </div>
+            <div class="pair-title">Базы данных и SQL (Замена аудитории)</div>
+            <div class="pair-meta">Каб. 2-12 вместо 1-08 • Преп. Морозова Е.Н.</div>
+          </div>
+
+          <div class="pair-card">
+            <div class="pair-header">
+              <span class="pair-time">12:20 – 13:50</span>
+              <span class="pill pill-warn">Событие</span>
+            </div>
+            <div class="pair-title">Проектная практика (Ярмарка MVP)</div>
+            <div class="pair-meta">Холл корпуса Б • Стенд Root Line</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Уведомления экосистемы</span>
+            <span class="pill pill-gray">3 новых</span>
+          </div>
+
+          <div class="pair-card changed">
+            <div class="pair-title">Оперативное изменение в расписании</div>
+            <div class="pair-meta">2-я пара перенесена в кабинет 2-12. Обновлено в реальном времени.</div>
+          </div>
+
+          <div class="pair-card">
+            <div class="pair-title">Новая оценка по дисциплине «Алгоритмы»</div>
+            <div class="pair-meta">Выставлено «5» за лабораторную работу №4.</div>
+          </div>
+
+          <div class="pair-card">
+            <div class="pair-title">Регистрация на Ярмарке MVP — 2026</div>
+            <div class="pair-meta">Учётная запись успешно записана в БД стенда Root Line.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-schedule" class="tab-page">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Расписание и замены</span>
+            <button class="pill pill-mint" style="border:none;cursor:pointer;" onclick="toggleFilter()">Только замены</button>
+          </div>
+          <div id="fullScheduleBox"></div>
+        </div>
+      </div>
+
+      <div id="tab-grades" class="tab-page">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Зачётная книжка и посещаемость</span>
+            <span class="pill pill-mint">2026</span>
+          </div>
+
+          <div class="grade-row">
+            <div>
+              <div class="grade-subject">Разработка мобильных приложений</div>
+              <div class="marks">
+                <span class="mark m5">5</span><span class="mark m5">5</span><span class="mark m4">4</span>
+                <span class="sub-text" style="margin-left:6px;">Посещ.: 96%</span>
+              </div>
+            </div>
+            <div class="avg-badge">4.67</div>
+          </div>
+
+          <div class="grade-row">
+            <div>
+              <div class="grade-subject">Проектирование баз данных (SQL)</div>
+              <div class="marks">
+                <span class="mark m5">5</span><span class="mark m5">5</span><span class="mark m5">5</span>
+                <span class="sub-text" style="margin-left:6px;">Посещ.: 100%</span>
+              </div>
+            </div>
+            <div class="avg-badge">5.00</div>
+          </div>
+
+          <div class="grade-row">
+            <div>
+              <div class="grade-subject">Веб-технологии и интерфейсы</div>
+              <div class="marks">
+                <span class="mark m4">4</span><span class="mark m5">5</span><span class="mark m4">4</span>
+                <span class="sub-text" style="margin-left:6px;">Посещ.: 91%</span>
+              </div>
+            </div>
+            <div class="avg-badge">4.33</div>
+          </div>
+
+          <div class="grade-row">
+            <div>
+              <div class="grade-subject">Учебная практика (Ярмарка MVP)</div>
+              <div class="marks">
+                <span class="mark m5">5</span><span class="mark m5">5</span>
+                <span class="sub-text" style="margin-left:6px;">Посещ.: 100%</span>
+              </div>
+            </div>
+            <div class="avg-badge">5.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-chats" class="tab-page">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Справочник преподавателей</span>
+            <span class="pill pill-mint">Онлайн</span>
+          </div>
+          <div class="pair-card">
+            <div class="pair-header">
+              <span class="pair-title" style="margin:0;">Соколов Алексей Викторович</span>
+              <span class="pill pill-mint">Каб. 3-04</span>
+            </div>
+            <div class="pair-meta">МДК.01.02 • Разработка мобильных приложений</div>
+          </div>
+          <div class="pair-card">
+            <div class="pair-header">
+              <span class="pair-title" style="margin:0;">Морозова Елена Николаевна</span>
+              <span class="pill pill-mint">Каб. 2-12</span>
+            </div>
+            <div class="pair-meta">Базы данных и проектирование SQL</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Учебный чат группы</span>
+            <span class="pill pill-gray">Live</span>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="bubble in">
+              <div class="bubble-name">Морозова Е.Н.</div>
+              Напоминаю: 2-я пара по SQL перенесена в 2-12 кабинет.
+            </div>
+            <div class="bubble in">
+              <div class="bubble-name">Команда Root Line</div>
+              Привет! Протестируйте чат MVP №1 — отправьте сообщение ниже.
+            </div>
+          </div>
+          <div class="chat-bar">
+            <input type="text" id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button onclick="sendMessage()">Отпр.</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-db" class="tab-page">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Сверка БД Ярмарки (14:20)</span>
+            <button class="pill pill-mint" style="border:none;cursor:pointer;" onclick="downloadCSV()">Скачать CSV</button>
+          </div>
+          <div class="sub-text">
+            Список всех зарегистрированных пользователей в мобильной версии MVP №1 для сверки с протоколом голосования Оргкомитета.
+          </div>
+          <div class="db-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;">Аккаунтов в базе:</span>
+              <strong style="font-size:20px;color:#34d399;" id="dbCount">0</strong>
+            </div>
+            <div id="dbList"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="bnav-item active" data-tab="home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Главная</span>
+      </button>
+      <button class="bnav-item" data-tab="schedule" onclick="switchTab('schedule')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Пары</span>
+      </button>
+      <button class="bnav-item" data-tab="grades" onclick="switchTab('grades')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Зачётка</span>
+      </button>
+      <button class="bnav-item" data-tab="chats" onclick="switchTab('chats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Чаты</span>
+      </button>
+      <button class="bnav-item" data-tab="db" onclick="switchTab('db')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span>БД Ярмарки</span>
+      </button>
+    </nav>
+
+  </div>
+</div>
+
+<script>
+  const KEY_USERS = "rootline_mobile_users_2026";
+  const KEY_CURR = "rootline_mobile_curr_2026";
+
+  const pairs = [
+    { time: "08:30 – 10:00", title: "Разработка мобильных приложений", meta: "Каб. 3-04 • Преп. Соколов А.В.", changed: false },
+    { time: "10:20 – 11:50", title: "Базы данных и SQL (Замена аудитории)", meta: "Каб. 2-12 вместо 1-08 • Преп. Морозова Е.Н.", changed: true },
+    { time: "12:20 – 13:50", title: "Проектная практика (Ярмарка MVP)", meta: "Холл корпуса Б • Стенд Root Line", changed: false },
+    { time: "14:10 – 15:40", title: "Клиент-серверная архитектура", meta: "Каб. 3-09 (Замена) • Преп. Петрова И.В.", changed: true }
+  ];
+
+  let onlyChanged = false;
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(KEY_USERS)) || []; } catch (e) { return []; }
+  }
+
+  function saveUsers(arr) {
+    localStorage.setItem(KEY_USERS, JSON.stringify(arr));
+  }
+
+  function switchAuth(mode) {
+    document.getElementById("tabReg").classList.toggle("active", mode === "reg");
+    document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+    document.getElementById("regForm").style.display = mode === "reg" ? "block" : "none";
+    document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+  }
+
+  function doRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById("inpName").value.trim();
+    const group = document.getElementById("inpGroup").value.trim();
+    const login = document.getElementById("inpLogin").value.trim();
+    if (!name || !group || !login) return;
+
+    const users = loadUsers();
+    const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const user = { name, group, login, time };
+    users.push(user);
+    saveUsers(users);
+    localStorage.setItem(KEY_CURR, JSON.stringify(user));
+    openApp(user);
+  }
+
+  function doLogin(e) {
+    e.preventDefault();
+    const login = document.getElementById("inpExistingLogin").value.trim();
+    if (!login) return;
+    const found = loadUsers().find(u => u.login.toLowerCase() === login.toLowerCase());
+    const user = found || { name: "Гость СМТ «Импульс»", group: "Участник ярмарки", login, time: "—" };
+    localStorage.setItem(KEY_CURR, JSON.stringify(user));
+    openApp(user);
+  }
+
+  function quickDemo() {
+    const user = { name: "Волков Вадим Александрович", group: "КИСП-24", login: "Vadim228volkov1994@gmail.com", time: "08:42" };
+    localStorage.setItem(KEY_CURR, JSON.stringify(user));
+    openApp(user);
+  }
+
+  function openApp(user) {
+    document.getElementById("authScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "flex";
+    document.getElementById("hdrUserName").textContent = user.name;
+    document.getElementById("hdrUserMeta").textContent = `${user.group} •${user.login}`;
+    document.getElementById("cardAccountLogin").textContent = user.login;
+    document.getElementById("cardAccountFio").textContent = `${user.name} •${user.group}`;
+    renderSchedule();
+    renderDB();
+  }
+
+  function doLogout() {
+    localStorage.removeItem(KEY_CURR);
+    document.getElementById("appContainer").style.display = "none";
+    document.getElementById("authScreen").style.display = "flex";
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+
+    document.querySelectorAll(".chip-btn, .bnav-item").forEach(el => {
+      el.classList.toggle("active", el.dataset.tab === tabName);
+    });
+
+    if (tabName === "db") renderDB();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderSchedule() {
+    const box = document.getElementById("fullScheduleBox");
+    const list = onlyChanged ? pairs.filter(p => p.changed) : pairs;
+    box.innerHTML = list.map(p => `
+      <div class="pair-card ${p.changed ? 'changed' : ''}">
+        <div class="pair-header">
+          <span class="pair-time">${p.time}</span>
+          <span class="pill ${p.changed ? 'pill-mint' : 'pill-gray'}">${p.changed ? 'Замена' : 'По расписанию'}</span>
+        </div>
+        <div class="pair-title">${p.title}</div>
+        <div class="pair-meta">${p.meta}</div>
+      </div>
+    `).join("");
+  }
+
+  function toggleFilter() {
+    onlyChanged = !onlyChanged;
+    renderSchedule();
+  }
+
+  function sendMessage() {
+    const inp = document.getElementById("msgInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const curr = JSON.parse(localStorage.getItem(KEY_CURR) || '{"name":"Вы"}');
+    const box = document.getElementById("chatMessages");
+    const el = document.createElement("div");
+    el.className = "bubble out";
+    el.innerHTML = `<div class="bubble-name">${curr.name}</div>${txt.replace(/</g, "&lt;")}`;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    inp.value = "";
+  }
+
+  function renderDB() {
+    const users = loadUsers();
+    document.getElementById("dbCount").textContent = users.length;
+    const list = document.getElementById("dbList");
+    if (!users.length) {
+      list.innerHTML = `<div style="color:#94a3b8;font-size:12px;">Зарегистрированных гостей пока нет.</div>`;
+      return;
+    }
+    list.innerHTML = users.map((u, i) => `
+      <div class="db-item">
+        <div><strong>#${i + 1} ${u.name}</strong> (${u.group})</div>
+        <div style="color:#34d399;">${u.login} •${u.time}</div>
+      </div>
+    `).join("");
+  }
+
+  function downloadCSV() {
+    const users = loadUsers();
+    let csv = "№;ФИО;Группа;Логин/Email;Время\n";
+    users.forEach((u, i) => {
+      csv += `${i + 1};"${u.name}";"${u.group}";"${u.login}";"${u.time}"\n`;
+    });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RootLine_MVP1_Mobile_DB.csv";
+    a.click();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const saved = localStorage.getItem(KEY_CURR);
+    if (saved) {
+      try { openApp(JSON.parse(saved)); } catch (e) {}
+    }
+  });
+</script>
+</body>
+</html>
